@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Payment – QR Code</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      width: 450px;
+      margin: 40px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      font-size: 16px;
+      border: 1px solid gray;
+      border-radius: 6px;
+    }
+
+    button {
+      width: 100%;
+      background: #00b894;
+      padding: 14px;
+      border-radius: 6px;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-top: 18px;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #009874;
+    }
+
+    #qrBox {
+      margin-top: 25px;
+      text-align: center;
+    }
+
+    a {
+      color: #0984e3;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h2>💳 Create Payment</h2>
+
+    <label>Amount</label>
+    <input id="amountInput" type="number" placeholder="Enter amount" />
+
+    <button onclick="generateQR()">Generate QR Code</button>
+
+    <div id="qrBox"></div>
+  </div>
+
+  <script>
+    async function generateQR() {
+      const amount = document.getElementById("amountInput").value;
+
+      if (!amount) {
+        alert("Enter amount");
+        return;
+      }
+
+      // Hit backend API
+      const res = await fetch("http://localhost:5000/api/payments/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount })
+      });
+
+      const data = await res.json();
+
+      const qrBox = document.getElementById("qrBox");
+      qrBox.innerHTML = "";
+
+      if (data.paymentId) {
+        const paymentLink =
+          `http://localhost:5000/api/payments/confirm/${data.paymentId}`;
+
+        // Make QR
+        QRCode.toCanvas(paymentLink, { width: 220 }, (err, canvas) => {
+          if (err) return console.error(err);
+          qrBox.appendChild(canvas);
+        });
+
+        qrBox.innerHTML += `
+          <p style="margin-top:10px;">
+            <b>Payment Link:</b><br>
+            <a href="${paymentLink}" target="_blank">${paymentLink}</a>
+          </p>
+        `;
+      }
+    }
+  </script>
+
+</body>
+</html>

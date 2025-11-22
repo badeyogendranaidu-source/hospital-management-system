@@ -1,0 +1,7 @@
+{
+  "/referrals/qr/page": "app/referrals/qr/page.js",
+  "/doctors/page": "app/doctors/page.js",
+  "/(auth)/login/page": "app/(auth)/login/page.js",
+  "/payments/qr/page": "app/payments/qr/page.js",
+  "/dashboard/page": "app/dashboard/page.js"
+}
